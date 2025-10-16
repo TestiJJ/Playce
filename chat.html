@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer Chat | Playce Hub</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #102830;
+      color: #EDFFF8;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00D47E;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: rgba(2,71,81,0.85);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    select, input, button {
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 16px;
+    }
+
+    #chatWindow {
+      height: 300px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.6);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .admin-msg {
+      background: #AFF9C7;
+      color: #102830;
+      padding: 6px 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      max-width: 80%;
+      margin-left: auto;
+    }
+
+    .buyer-msg {
+      background: #024751;
+      color: #EDFFF8;
+      padding: 6px 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      max-width: 80%;
+    }
+
+    #sendMessage {
+      background: #00D47E;
+      color: #102830;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #sendMessage:hover {
+      background: #AFF9C7;
+      color: #102830;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Buyer Chat</h1>
+
+  <div class="container">
+    <select id="selectOrder"></select>
+    <div id="chatWindow"></div>
+    <input type="text" id="messageInput" placeholder="Type your message..." />
+    <button id="sendMessage">Send</button>
+  </div>
+
+  <script>
+    const selectOrder = document.getElementById('selectOrder');
+    const chatWindow = document.getElementById('chatWindow');
+    const messageInput = document.getElementById('messageInput');
+    const sendMessage = document.getElementById('sendMessage');
+
+    let orders = JSON.parse(localStorage.getItem('orderLogs')) || [];
+
+    // Populate dropdown with buyer's orders
+    function populateOrders() {
+      selectOrder.innerHTML = '<option value="">Select Order</option>';
+      orders.forEach((order, i)=>{
+        selectOrder.innerHTML += `<option value="${i}">${order.game} - ${order.email}</option>`;
+      });
+    }
+
+    populateOrders();
+
+    function renderChat(orderIndex){
+      chatWindow.innerHTML = "";
+      const order = orders[orderIndex];
+      if(!order.messages) order.messages = [];
+      order.messages.forEach(msg=>{
+        const div = document.createElement('div');
+        div.className = msg.sender === 'admin' ? 'admin-msg' : 'buyer-msg';
+        div.textContent = `[${msg.time}] ${msg.sender}: ${msg.text}`;
+        chatWindow.appendChild(div);
+      });
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // Send message
+    sendMessage.addEventListener('click', ()=>{
+      const orderIndex = selectOrder.value;
+      if(orderIndex === "") return alert("Select an order!");
+      const text = messageInput.value.trim();
+      if(!text) return;
+      const msg = { sender: 'buyer', text, time: new Date().toLocaleTimeString() };
+      orders[orderIndex].messages.push(msg);
+      localStorage.setItem('orderLogs', JSON.stringify(orders));
+      renderChat(orderIndex);
+      messageInput.value = "";
+    });
+
+    // Change order selection
+    selectOrder.addEventListener('change', ()=>{
+      const orderIndex = selectOrder.value;
+      if(orderIndex !== "") renderChat(orderIndex);
+    });
+  </script>
+
+</body>
+</html>
